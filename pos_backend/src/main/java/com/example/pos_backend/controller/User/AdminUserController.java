@@ -1,6 +1,7 @@
 package com.example.pos_backend.controller.User;
 
 import com.example.pos_backend.dto.ErrorResponse;
+import com.example.pos_backend.dto.User.UserRequestDTO;
 import com.example.pos_backend.dto.User.UserResponseDTO;
 import com.example.pos_backend.service.User.UserService;
 import org.springframework.http.HttpStatus;
@@ -20,6 +21,36 @@ public class AdminUserController {
     public AdminUserController(UserService userService) {
         this.userService = userService;
     }
+
+    // ==========================
+// CREATE USER (ADMIN ONLY)
+// ==========================
+    @PostMapping("/create")
+    public ResponseEntity<?> createUser(@RequestBody UserRequestDTO adminDto) {
+        try {
+            // Map AdminCreateUserDTO -> existing UserRequestDTO
+            UserRequestDTO req = new UserRequestDTO();
+            req.setShopname(adminDto.getShopname());   // note: name difference
+            req.setEmail(adminDto.getEmail());
+            req.setPassword(adminDto.getPassword());
+            req.setRole(adminDto.getRole());           // null → default "USER" in entity
+
+            UserResponseDTO created = userService.signup(req);
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(created);
+
+        } catch (RuntimeException e) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorResponse("Failed to create user"));
+        }
+    }
+
+
 
     // ==========================
     // GET ALL USERS
