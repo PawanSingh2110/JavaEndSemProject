@@ -24,17 +24,21 @@ export const AuthProvider = ({ children }) => {
     // credentials must be { email, password }
     const res = await api.post("/user/login", credentials);
 
-    setUser(res.data);
+    // ⬇️ if backend returns { user, token }, ADAPT ONLY THIS PART
+    // Example: res.data = { user: { id, email, role }, token: "..." }
+    const loggedInUser = res.data.user ? res.data.user : res.data;
+
+    setUser(loggedInUser);
     setAccessToken(res.data?.token || "");
 
     // ROLE-BASED REDIRECT
-    if (res.data.role === "ADMIN") {
+    if (loggedInUser.role === "ADMIN") {
       window.location.href = "/admin/dashboard";
     } else {
       window.location.href = "/dashboard";
     }
 
-    return res.data;
+    return loggedInUser;
   };
 
   // =============================================================
@@ -67,7 +71,11 @@ export const AuthProvider = ({ children }) => {
   const fetchMe = async () => {
     try {
       const res = await api.get("/user/me"); 
-      setUser(res.data);
+
+      // ⬇️ Same idea: if /me returns { user: {...} }
+      const meUser = res.data.user ? res.data.user : res.data;
+
+      setUser(meUser);
     } catch (err) {
       setUser(null);
     } finally {

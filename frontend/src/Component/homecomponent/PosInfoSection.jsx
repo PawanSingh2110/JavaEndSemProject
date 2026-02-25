@@ -39,7 +39,7 @@ export default function PosInfoSection() {
             transition={{ delay: 0.35, duration: 0.6 }}
             viewport={{ once: true }}
           >
-            Your POS solution awaits
+            Your Billing solution awaits
           </motion.h2>
 
           {/* DESCRIPTION 1 */}

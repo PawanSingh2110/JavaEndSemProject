@@ -4,10 +4,10 @@ import { AuthContext } from "../../context/AuthContext";
 import { FaUser, FaEnvelope, FaLock, FaUserShield, FaUsers } from "react-icons/fa";
 
 export default function CreateUserPage() {
-  const { user } = useContext(AuthContext);
+  const { user, loading } = useContext(AuthContext);
 
   const [form, setForm] = useState({
-    shopName: "",
+    shopname: "",
     email: "",
     password: "",
     role: "USER",
@@ -25,7 +25,7 @@ export default function CreateUserPage() {
   const validate = () => {
     const e = {};
 
-    if (!form.shopName.trim()) e.shopName = "Shop name is required.";
+    if (!form.shopname.trim()) e.shopname = "Shop name is required.";
     if (!form.email.trim()) e.email = "Email is required.";
     if (!form.password.trim()) e.password = "Password is required.";
     return e;
@@ -44,12 +44,12 @@ export default function CreateUserPage() {
     }
 
     try {
-      await api.post("/user/create", form);
+      await api.post("/admin/users/create", form);
 
       setSuccess("User created successfully.");
 
       setForm({
-        shopName: "",
+        shopname: "",
         email: "",
         password: "",
         role: "USER",
@@ -63,6 +63,15 @@ export default function CreateUserPage() {
     }
   };
 
+  // ---------------- SHOW WHILE LOADING ----------------
+  if (loading) {
+    return (
+      <div className="text-center mt-16 text-gray-600 font-semibold text-xl">
+        Checking access...
+      </div>
+    );
+  }
+
   // ---------------- BLOCK NON ADMIN ----------------
   if (!user || user.role !== "ADMIN") {
     return (
@@ -75,7 +84,6 @@ export default function CreateUserPage() {
   return (
     <div className="poppins flex justify-center mt-5">
       <div className="w-full max-w-2xl bg-white shadow-2xl rounded-2xl border border-green-200 p-10">
-
         {/* HEADER */}
         <div className="flex items-center gap-3 mb-8">
           <FaUserShield className="text-4xl text-green-600" />
@@ -97,7 +105,6 @@ export default function CreateUserPage() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
-
           {/* SHOP NAME */}
           <div>
             <label className="text-sm font-medium">Shop Name</label>
@@ -105,16 +112,16 @@ export default function CreateUserPage() {
               <FaUser className="absolute left-3 top-3 text-gray-400" />
               <input
                 type="text"
-                value={form.shopName}
-                onChange={(e) => setForm({ ...form, shopName: e.target.value })}
+                value={form.shopname}
+                onChange={(e) => setForm({ ...form, shopname: e.target.value })}
                 placeholder="Enter shop name"
                 className={`w-full pl-10 pr-3 py-2 rounded-lg border outline-none text-sm
-              ${errors.shopName ? "border-red-400" : "border-green-300"}
-              focus:ring-2 focus:ring-green-500`}
+                ${errors.shopname ? "border-red-400" : "border-green-300"}
+                focus:ring-2 focus:ring-green-500`}
               />
             </div>
-            {errors.shopName && (
-              <p className="text-xs text-red-500 mt-1">{errors.shopName}</p>
+            {errors.shopname && (
+              <p className="text-xs text-red-500 mt-1">{errors.shopname}</p>
             )}
           </div>
 
@@ -129,8 +136,8 @@ export default function CreateUserPage() {
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 placeholder="Enter email address"
                 className={`w-full pl-10 pr-3 py-2 rounded-lg border outline-none text-sm
-              ${errors.email ? "border-red-400" : "border-green-300"}
-              focus:ring-2 focus:ring-green-500`}
+                ${errors.email ? "border-red-400" : "border-green-300"}
+                focus:ring-2 focus:ring-green-500`}
               />
             </div>
             {errors.email && (
@@ -146,11 +153,13 @@ export default function CreateUserPage() {
               <input
                 type="password"
                 value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, password: e.target.value })
+                }
                 placeholder="Enter password"
                 className={`w-full pl-10 pr-3 py-2 rounded-lg border outline-none text-sm
-              ${errors.password ? "border-red-400" : "border-green-300"}
-              focus:ring-2 focus:ring-green-500`}
+                ${errors.password ? "border-red-400" : "border-green-300"}
+                focus:ring-2 focus:ring-green-500`}
               />
             </div>
             {errors.password && (
@@ -163,7 +172,6 @@ export default function CreateUserPage() {
             <label className="text-sm font-medium">Select Role</label>
 
             <div className="grid grid-cols-2 gap-4 mt-3">
-
               {/* USER */}
               <div
                 onClick={() => setForm({ ...form, role: "USER" })}
@@ -191,7 +199,6 @@ export default function CreateUserPage() {
                 <FaUserShield className="text-2xl mb-2 text-gray-700" />
                 <p className="font-semibold text-gray-900">Admin</p>
               </div>
-
             </div>
           </div>
 
